@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\admissions_articulations\Plugin\Field\FieldFormatter;
 
 use Drupal\Component\Utility\Xss;
@@ -18,25 +20,21 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Plugin implementation of the 'Articulations Link' formatter.
  */
 #[FieldFormatter(
-  id: "articulations_table_formatter",
-  label: new TranslatableMarkup("Articulations Table"),
+  id: 'articulations_table_formatter',
+  label: new TranslatableMarkup('Articulations Table'),
   field_types: [
-    "articulations_table",
+    'articulations_table',
   ],
 )]
 class ArticulationsTableFormatter extends FormatterBase implements ContainerFactoryPluginInterface {
 
   /**
    * Guzzle\Client instance.
-   *
-   * @var \GuzzleHttp\ClientInterface
    */
   private ClientInterface $httpClient;
 
   /**
    * Logger Factory.
-   *
-   * @var \Drupal\Core\Logger\LoggerChannelFactoryInterface
    */
   private LoggerChannelFactoryInterface $logger;
 
@@ -100,6 +98,7 @@ class ArticulationsTableFormatter extends FormatterBase implements ContainerFact
    */
   public function viewElements(FieldItemListInterface $items, $langcode) {
     $element = [];
+
     foreach ($items as $delta => $item) {
       $element[$delta] = [
         '#theme' => 'articulations_table',
@@ -126,15 +125,18 @@ class ArticulationsTableFormatter extends FormatterBase implements ContainerFact
         'connect_timeout' => 3,
         'timeout' => 5,
       ]);
-      if (in_array($request->getStatusCode(), [200, 301, 302])) {
+
+      if (in_array($request->getStatusCode(), [200, 301, 302], TRUE)) {
         $response_body = $request->getBody();
+
         return Xss::filter($response_body, ['pre']);
       }
     }
     catch (GuzzleException $e) {
       $this->logger->get('articulations_table')->error($e->getMessage());
     }
-    return "There was a problem fetching articulation";
+
+    return 'There was a problem fetching articulation';
   }
 
 }

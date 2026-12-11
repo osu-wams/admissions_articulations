@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\admissions_articulations\Plugin\Field\FieldWidget;
 
 use Drupal\Core\Field\Attribute\FieldWidget;
@@ -12,9 +14,9 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
  * Defines the 'admissions_articulations_field_widget' field widget.
  */
 #[FieldWidget(
-  id: "articulations_table_widget",
-  label: new TranslatableMarkup("Articulations Table"),
-  field_types: ["articulations_table"],
+  id: 'articulations_table_widget',
+  label: new TranslatableMarkup('Articulations Table'),
+  field_types: ['articulations_table'],
 )]
 class ArticulationsTableWidget extends WidgetBase {
 
@@ -27,6 +29,7 @@ class ArticulationsTableWidget extends WidgetBase {
       '#type' => 'textfield',
       '#default_value' => $items[$delta]->value ?? NULL,
     ];
+
     return $element;
   }
 
@@ -36,11 +39,13 @@ class ArticulationsTableWidget extends WidgetBase {
   public function validateArticulations(&$element, FormStateInterface $form_state, array &$complete_form) {
     if (array_key_exists('value', $element)) {
       $articulations_table_value = $element['value']['#value'];
-      if (strlen($articulations_table_value) > 0) {
+
+      if ($articulations_table_value !== '') {
         if (filter_var($articulations_table_value, FILTER_VALIDATE_URL) === FALSE) {
           $form_state->setError($element, $this->t('Articulations Table Source must be a URL.'));
         }
-        if (substr_compare($articulations_table_value, 'inc', strlen($articulations_table_value) - strlen('inc'), strlen('inc') !== 0)) {
+
+        if (substr_compare($articulations_table_value, 'inc', strlen($articulations_table_value) - strlen('inc'), ('inc') !== '')) {
           $form_state->setError($element, $this->t('Articulations field must have a valid extension (inc).'));
         }
       }

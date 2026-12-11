@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\admissions_articulations\Plugin\Field\FieldType;
 
 use Drupal\Core\Field\Attribute\FieldType;
@@ -12,13 +14,22 @@ use Drupal\Core\TypedData\DataDefinition;
  * Defines the 'admissions_articulations_link' field type.
  */
 #[FieldType(
-  id: "articulations_table",
-  label: new TranslatableMarkup("Articulations Table"),
-  category: new TranslatableMarkup("General"),
-  default_widget: "string_textfield",
-  default_formatter: "string",
+  id: 'articulations_table',
+  label: new TranslatableMarkup('Articulations Table'),
+  category: 'general',
+  default_widget: 'string_textfield',
+  default_formatter: 'string',
 )]
 class ArticulationsTable extends FieldItemBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isEmpty() {
+    $value = $this->get('value')->getValue();
+
+    return $value === NULL || $value === '';
+  }
 
   /**
    * {@inheritdoc}
@@ -45,19 +56,9 @@ class ArticulationsTable extends FieldItemBase {
       ],
     ];
 
-    $schema = [
+    return [
       'columns' => $columns,
     ];
-
-    return $schema;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function isEmpty() {
-    $value = $this->get('value')->getValue();
-    return $value === NULL || $value === '';
   }
 
 }
